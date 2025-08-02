@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jira Clone - Project Management Tool</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>Jira Clone</span>
+                </div>
+                <nav class="nav-menu">
+                    <button class="nav-btn active" data-view="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard
+                    </button>
+                    <button class="nav-btn" data-view="projects">
+                        <i class="fas fa-folder"></i>
+                        Projects
+                    </button>
+                    <button class="nav-btn" data-view="sprints">
+                        <i class="fas fa-running"></i>
+                        Sprints
+                    </button>
+                    <button class="nav-btn" data-view="board">
+                        <i class="fas fa-columns"></i>
+                        Board
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="project-selector">
+                    <select id="currentProject" class="project-select">
+                        <option value="">Select Project</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openCreateProjectModal()">
+                        <i class="fas fa-plus"></i>
+                        New Project
+                    </button>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Quick Actions</h3>
+                    <button class="sidebar-btn" onclick="openCreateItemModal('epic')">
+                        <i class="fas fa-mountain"></i>
+                        Create Epic
+                    </button>
+                    <button class="sidebar-btn" onclick="openCreateItemModal('story')">
+                        <i class="fas fa-book"></i>
+                        Create Story
+                    </button>
+                    <button class="sidebar-btn" onclick="openCreateItemModal('task')">
+                        <i class="fas fa-tasks"></i>
+                        Create Task
+                    </button>
+                    <button class="sidebar-btn" onclick="openCreateSprintModal()">
+                        <i class="fas fa-clock"></i>
+                        Create Sprint
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard View -->
+                <div id="dashboard-view" class="view active">
+                    <div class="view-header">
+                        <h1>Dashboard</h1>
+                        <p>Project overview and quick statistics</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-mountain"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="epicsCount">0</div>
+                                <div class="stat-label">Epics</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="storiesCount">0</div>
+                                <div class="stat-label">Stories</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="tasksCount">0</div>
+                                <div class="stat-label">Tasks</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-running"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number" id="sprintsCount">0</div>
+                                <div class="stat-label">Sprints</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-content">
+                        <div class="recent-activity">
+                            <h2>Recent Activity</h2>
+                            <div id="recentActivity" class="activity-list">
+                                <!-- Recent activity items will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects View -->
+                <div id="projects-view" class="view">
+                    <div class="view-header">
+                        <h1>Projects</h1>
+                        <button class="btn btn-primary" onclick="openCreateProjectModal()">
+                            <i class="fas fa-plus"></i>
+                            Create Project
+                        </button>
+                    </div>
+                    <div id="projectsList" class="projects-grid">
+                        <!-- Projects will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Sprints View -->
+                <div id="sprints-view" class="view">
+                    <div class="view-header">
+                        <h1>Sprints</h1>
+                        <button class="btn btn-primary" onclick="openCreateSprintModal()">
+                            <i class="fas fa-plus"></i>
+                            Create Sprint
+                        </button>
+                    </div>
+                    <div id="sprintsList" class="sprints-container">
+                        <!-- Sprints will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Board View -->
+                <div id="board-view" class="view">
+                    <div class="view-header">
+                        <h1>Sprint Board</h1>
+                        <div class="board-controls">
+                            <select id="sprintSelector" class="sprint-select">
+                                <option value="">Select Sprint</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="kanbanBoard" class="kanban-board">
+                        <div class="kanban-column" data-status="todo">
+                            <div class="column-header">
+                                <h3>To Do</h3>
+                                <span class="item-count">0</span>
+                            </div>
+                            <div class="column-content" id="todoColumn">
+                                <!-- To Do items -->
+                            </div>
+                        </div>
+                        
+                        <div class="kanban-column" data-status="in_progress">
+                            <div class="column-header">
+                                <h3>In Progress</h3>
+                                <span class="item-count">0</span>
+                            </div>
+                            <div class="column-content" id="inProgressColumn">
+                                <!-- In Progress items -->
+                            </div>
+                        </div>
+                        
+                        <div class="kanban-column" data-status="done">
+                            <div class="column-header">
+                                <h3>Done</h3>
+                                <span class="item-count">0</span>
+                            </div>
+                            <div class="column-content" id="doneColumn">
+                                <!-- Done items -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Project Modal -->
+    <div id="createProjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Project</h2>
+                <span class="close" onclick="closeModal('createProjectModal')">&times;</span>
+            </div>
+            <form id="createProjectForm">
+                <div class="form-group">
+                    <label for="projectName">Project Name</label>
+                    <input type="text" id="projectName" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectKey">Project Key</label>
+                    <input type="text" id="projectKey" name="key" required maxlength="10">
+                </div>
+                <div class="form-group">
+                    <label for="projectDescription">Description</label>
+                    <textarea id="projectDescription" name="description"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createProjectModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Work Item Modal -->
+    <div id="createItemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="createItemTitle">Create New Item</h2>
+                <span class="close" onclick="closeModal('createItemModal')">&times;</span>
+            </div>
+            <form id="createItemForm">
+                <input type="hidden" id="itemType" name="item_type">
+                <input type="hidden" id="itemProjectId" name="project_id">
+                <div class="form-group">
+                    <label for="itemTitle">Title</label>
+                    <input type="text" id="itemTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="itemDescription">Description</label>
+                    <textarea id="itemDescription" name="description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="itemPriority">Priority</label>
+                    <select id="itemPriority" name="priority">
+                        <option value="lowest">Lowest</option>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="highest">Highest</option>
+                    </select>
+                </div>
+                <div class="form-group" id="parentGroup" style="display: none;">
+                    <label for="itemParent">Parent</label>
+                    <select id="itemParent" name="parent_id">
+                        <option value="">No Parent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="itemStoryPoints">Story Points</label>
+                    <input type="number" id="itemStoryPoints" name="story_points" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="itemAssignee">Assignee</label>
+                    <input type="text" id="itemAssignee" name="assignee">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createItemModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Sprint Modal -->
+    <div id="createSprintModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Sprint</h2>
+                <span class="close" onclick="closeModal('createSprintModal')">&times;</span>
+            </div>
+            <form id="createSprintForm">
+                <input type="hidden" id="sprintProjectId" name="project_id">
+                <div class="form-group">
+                    <label for="sprintName">Sprint Name</label>
+                    <input type="text" id="sprintName" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="sprintGoal">Sprint Goal</label>
+                    <textarea id="sprintGoal" name="goal"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="sprintStartDate">Start Date</label>
+                    <input type="date" id="sprintStartDate" name="start_date">
+                </div>
+                <div class="form-group">
+                    <label for="sprintEndDate">End Date</label>
+                    <input type="date" id="sprintEndDate" name="end_date">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createSprintModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Sprint</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Work Item Detail Modal -->
+    <div id="itemDetailModal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="itemDetailTitle">Item Details</h2>
+                <span class="close" onclick="closeModal('itemDetailModal')">&times;</span>
+            </div>
+            <div id="itemDetailContent">
+                <!-- Item details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
